@@ -1,6 +1,6 @@
 {
-  "name": "Leader Pro Bot",
-  "description": "Professional Binary Options OTC Signal Generator with high-probability 5-minute trading signals.",
+  "name": "Leader Pro Bot v5.0",
+  "description": "Professional Binary Options OTC Signal Generator for M1 and M5 trades. Optimized for Quotex, Pocket Option, and Expert Option with 90% confidence threshold.",
   "requestFramePermissions": [],
   "majorCapabilities": []
 }

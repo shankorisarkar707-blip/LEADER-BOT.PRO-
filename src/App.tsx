@@ -9,27 +9,34 @@ import {
   Settings, 
   Info,
   ChevronRight,
-  BarChart3
+  BarChart3,
+  Globe
 } from 'lucide-react';
 import { Button } from './components/ui/button';
 import { Separator } from './components/ui/separator';
 import { ScrollArea } from './components/ui/scroll-area';
 import { Badge } from './components/ui/badge';
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from "./components/ui/tabs";
 import { PairSelector } from './components/PairSelector';
 import { SignalCard } from './components/SignalCard';
 import { MarketChart } from './components/MarketChart';
 import { generateSignal } from './services/geminiService';
-import { SignalResponse, SUPPORTED_PAIRS } from './constants';
+import { SignalResponse, SUPPORTED_PAIRS, Timeframe, TIMEFRAMES } from './constants';
 
 export default function App() {
   const [selectedPair, setSelectedPair] = useState(SUPPORTED_PAIRS[0]);
+  const [selectedTimeframe, setSelectedTimeframe] = useState<Timeframe>("M5");
   const [currentSignal, setCurrentSignal] = useState<SignalResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [history, setHistory] = useState<SignalResponse[]>([]);
 
   const handleGenerateSignal = async () => {
     setLoading(true);
-    const signal = await generateSignal(selectedPair);
+    const signal = await generateSignal(selectedPair, selectedTimeframe);
     setCurrentSignal(signal);
     setHistory(prev => [signal, ...prev].slice(0, 10));
     setLoading(false);
@@ -46,18 +53,22 @@ export default function App() {
             </div>
             <div>
               <h1 className="text-xl font-black tracking-tighter uppercase italic">Leader Pro Bot</h1>
-              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">OTC Binary Signal Engine v4.2</p>
+              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">OTC Binary Signal Engine v5.0 | 90% CONFIDENCE</p>
             </div>
           </div>
-          <div className="hidden md:flex items-center gap-6">
+          <div className="hidden lg:flex items-center gap-6">
             <div className="flex items-center gap-2">
-              <Activity className="w-4 h-4 text-green-500" />
-              <span className="text-xs font-mono text-muted-foreground">ENGINE STATUS: <span className="text-green-500">OPTIMAL</span></span>
+              <Globe className="w-4 h-4 text-blue-400" />
+              <div className="flex gap-2">
+                <Badge variant="outline" className="text-[8px] border-blue-500/30 text-blue-400">QUOTEX</Badge>
+                <Badge variant="outline" className="text-[8px] border-blue-500/30 text-blue-400">POCKET OPTION</Badge>
+                <Badge variant="outline" className="text-[8px] border-blue-500/30 text-blue-400">EXPERT OPTION</Badge>
+              </div>
             </div>
             <Separator orientation="vertical" className="h-4" />
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-blue-500" />
-              <span className="text-xs font-mono text-muted-foreground">SECURE CONNECTION: <span className="text-blue-500">ACTIVE</span></span>
+              <Activity className="w-4 h-4 text-green-500" />
+              <span className="text-xs font-mono text-muted-foreground">ENGINE STATUS: <span className="text-green-500">OPTIMAL</span></span>
             </div>
           </div>
         </div>
@@ -68,21 +79,34 @@ export default function App() {
           
           {/* Left Column: Controls & Chart */}
           <div className="lg:col-span-8 space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end bg-card/20 p-6 rounded-2xl border border-border/50">
-              <div className="md:col-span-2">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-end bg-card/20 p-6 rounded-2xl border border-border/50">
+              <div className="md:col-span-5">
                 <PairSelector value={selectedPair} onChange={setSelectedPair} />
               </div>
-              <Button 
-                onClick={handleGenerateSignal} 
-                disabled={loading}
-                className="w-full h-10 font-mono font-bold uppercase tracking-widest group relative overflow-hidden"
-              >
-                <span className="relative z-10 flex items-center gap-2">
-                  {loading ? 'Processing...' : 'Generate Signal'}
-                  {!loading && <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />}
-                </span>
-                <div className="absolute inset-0 bg-gradient-to-r from-primary to-blue-600 opacity-0 group-hover:opacity-100 transition-opacity" />
-              </Button>
+              <div className="md:col-span-3 space-y-2">
+                <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest ml-1">
+                  Timeframe
+                </label>
+                <Tabs value={selectedTimeframe} onValueChange={(v) => setSelectedTimeframe(v as Timeframe)} className="w-full">
+                  <TabsList className="grid w-full grid-cols-2 bg-card border border-border">
+                    <TabsTrigger value="M1" className="font-mono text-xs">M1</TabsTrigger>
+                    <TabsTrigger value="M5" className="font-mono text-xs">M5</TabsTrigger>
+                  </TabsList>
+                </Tabs>
+              </div>
+              <div className="md:col-span-4">
+                <Button 
+                  onClick={handleGenerateSignal} 
+                  disabled={loading}
+                  className="w-full h-10 font-mono font-bold uppercase tracking-widest group relative overflow-hidden"
+                >
+                  <span className="relative z-10 flex items-center gap-2">
+                    {loading ? 'Processing...' : 'Generate Signal'}
+                    {!loading && <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />}
+                  </span>
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary to-blue-600 opacity-0 group-hover:opacity-100 transition-opacity" />
+                </Button>
+              </div>
             </div>
 
             <MarketChart pair={selectedPair} />
@@ -95,10 +119,10 @@ export default function App() {
                 </div>
                 <div className="space-y-3">
                   {[
-                    { label: 'Trend Alignment', value: '94%' },
-                    { label: 'Momentum Score', value: '88%' },
-                    { label: 'Volatility Index', value: 'Medium' },
-                    { label: 'S/R Strength', value: 'High' },
+                    { label: 'Trend Alignment', value: '96%' },
+                    { label: 'Momentum Score', value: '92%' },
+                    { label: 'Volatility Index', value: 'High' },
+                    { label: 'S/R Strength', value: 'Premium' },
                   ].map((item) => (
                     <div key={item.label} className="flex justify-between items-center text-xs font-mono">
                       <span className="text-muted-foreground">{item.label}</span>
@@ -113,7 +137,7 @@ export default function App() {
                   <h3 className="font-mono font-bold uppercase text-sm">System Info</h3>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed font-mono">
-                  Leader Pro Bot uses a proprietary multi-indicator analysis engine. Signals are generated based on real-time OTC market simulations and historical price action patterns.
+                  Leader Pro Bot v5.0 is optimized for Quotex, Pocket Option, and Expert Option. It enforces a strict 90% confidence threshold for all OTC market signals across M1 and M5 timeframes.
                 </p>
               </div>
             </div>
@@ -145,7 +169,10 @@ export default function App() {
                           className="flex items-center justify-between p-3 rounded-lg bg-card/50 border border-border/30"
                         >
                           <div className="space-y-1">
-                            <p className="text-xs font-mono font-bold">{item.pair}</p>
+                            <div className="flex items-center gap-2">
+                              <p className="text-xs font-mono font-bold">{item.pair}</p>
+                              <Badge variant="outline" className="text-[8px] h-4 px-1">{item.timeframe}</Badge>
+                            </div>
                             <p className="text-[10px] font-mono text-muted-foreground">{item.expiry} Exp.</p>
                           </div>
                           <div className="text-right space-y-1">
@@ -154,7 +181,7 @@ export default function App() {
                               item.signal === 'SELL' ? 'bg-red-500/20 text-red-500' : 
                               'bg-muted text-muted-foreground'
                             }>
-                              {item.signal}
+                              {item.signal === 'BUY' ? 'CALL' : item.signal === 'SELL' ? 'PUT' : 'NONE'}
                             </Badge>
                             <p className="text-[10px] font-mono text-muted-foreground">{item.confidence}% Conf.</p>
                           </div>
@@ -174,7 +201,7 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-2">
             <LayoutDashboard className="w-4 h-4 text-muted-foreground" />
-            <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">© 2026 LEADER PRO BOT SYSTEMS</span>
+            <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">© 2026 LEADER PRO BOT SYSTEMS | OTC SPECIALIST</span>
           </div>
           <div className="flex gap-6">
             <a href="#" className="text-[10px] font-mono text-muted-foreground hover:text-primary uppercase tracking-widest">Terms</a>

@@ -7,6 +7,9 @@ export const SUPPORTED_PAIRS = [
   "EURNZD-OTC", "GBPNZD-OTC", "AUDNZD-OTC", "USDTRY-OTC"
 ];
 
+export const TIMEFRAMES = ["M1", "M5"] as const;
+export type Timeframe = typeof TIMEFRAMES[number];
+
 export interface SignalResponse {
   botName: string;
   pair: string;
@@ -14,4 +17,5 @@ export interface SignalResponse {
   confidence: number;
   expiry: string;
   reason: string;
+  timeframe?: Timeframe;
 }

@@ -49,7 +49,9 @@ export const SignalCard: React.FC<SignalCardProps> = ({ signal, loading }) => {
           <div className="flex justify-between items-center">
             <CardTitle className="text-lg font-mono flex items-center gap-2">
               {signal.botName}
-              <Badge variant="outline" className="text-[10px] uppercase tracking-tighter">M5 Signal</Badge>
+              <Badge variant="outline" className="text-[10px] uppercase tracking-tighter">
+                {signal.timeframe || 'M5'} Signal
+              </Badge>
             </CardTitle>
             <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
               <Clock className="w-3 h-3" />
@@ -85,7 +87,7 @@ export const SignalCard: React.FC<SignalCardProps> = ({ signal, loading }) => {
               <span className={`text-5xl font-black italic tracking-tighter ${
                 isNoTrade ? 'text-muted-foreground' : isBuy ? 'text-green-500' : 'text-red-500'
               }`}>
-                {signal.signal}
+                {isNoTrade ? 'NO TRADE' : isBuy ? 'CALL / UP' : 'PUT / DOWN'}
               </span>
             </div>
             {!isNoTrade && (
